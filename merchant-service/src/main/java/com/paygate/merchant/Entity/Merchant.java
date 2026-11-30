@@ -1,11 +1,13 @@
 package com.paygate.merchant.Entity;
 
+import com.paygate.merchant.DTO.MerchantRequest;
 import jakarta.persistence.*;
+import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 import java.util.UUID;
-
+@Data
 @Entity
 @Table(name = "merchants")
 public class Merchant {
