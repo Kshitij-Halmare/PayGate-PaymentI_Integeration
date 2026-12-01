@@ -4,6 +4,7 @@ import com.paygate.merchant.DTO.MerchantRequest;
 import com.paygate.merchant.Entity.Merchant;
 import com.paygate.merchant.Repository.MerchantRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class MerchantService {
 
     private final MerchantRepository merchantRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public Merchant registerMerchant(MerchantRequest request) {
 
@@ -22,10 +24,11 @@ public class MerchantService {
 
         merchant.setName(request.getMerchantName());
         merchant.setEmail(request.getEmail());
-        merchant.setPasswordHash(request.getPassword());
+        merchant.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         merchant.setWebhookUrl(request.getWebhookUrl());
         merchant.setStatus("ACTIVE");
 
         return merchantRepository.save(merchant);
     }
+
 }
