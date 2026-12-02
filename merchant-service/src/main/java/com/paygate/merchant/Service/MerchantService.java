@@ -1,7 +1,9 @@
 package com.paygate.merchant.Service;
 
+import com.paygate.common.PayGateException;
 import com.paygate.merchant.DTO.MerchantRequest;
 import com.paygate.merchant.Entity.Merchant;
+import com.paygate.merchant.Exception.DuplicateResourceException;
 import com.paygate.merchant.Repository.MerchantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,7 +19,7 @@ public class MerchantService {
     public Merchant registerMerchant(MerchantRequest request) {
 
         if (merchantRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new DuplicateResourceException("Email already exists");
         }
 
         Merchant merchant = new Merchant();

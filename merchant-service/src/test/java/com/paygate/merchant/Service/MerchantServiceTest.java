@@ -2,18 +2,23 @@ package com.paygate.merchant.Service;
 
 import com.paygate.merchant.DTO.MerchantRequest;
 import com.paygate.merchant.Entity.Merchant;
+import com.paygate.merchant.Exception.DuplicateResourceException;
 import com.paygate.merchant.Repository.MerchantRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class MerchantServiceTest {
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @Mock
     private MerchantRepository merchantRepository;
@@ -36,17 +41,21 @@ class MerchantServiceTest {
         when(merchantRepository.save(any(Merchant.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        when(passwordEncoder.encode("SecurePass123"))
+                .thenReturn("hashed_password_123");
+
         Merchant result = merchantService.registerMerchant(request);
 
         assertNotNull(result);
         assertEquals("ABC Store", result.getName());
         assertEquals("abc@example.com", result.getEmail());
-        assertEquals("SecurePass123", result.getPasswordHash());
+        assertEquals("hashed_password_123", result.getPasswordHash());;
         assertEquals("https://abc.com/webhook", result.getWebhookUrl());
         assertEquals("ACTIVE", result.getStatus());
 
         verify(merchantRepository).existsByEmail("abc@example.com");
         verify(merchantRepository).save(any(Merchant.class));
+        verify(passwordEncoder).encode("SecurePass123");
     }
     @Test
     void shouldThrowExceptionWhenEmailAlreadyExists() {
@@ -60,8 +69,8 @@ class MerchantServiceTest {
         when(merchantRepository.existsByEmail("abc@example.com"))
                 .thenReturn(true);
 
-        RuntimeException exception = assertThrows(
-                RuntimeException.class,
+        DuplicateResourceException  exception = assertThrows(
+                DuplicateResourceException.class,
                 () -> merchantService.registerMerchant(request)
         );
 
