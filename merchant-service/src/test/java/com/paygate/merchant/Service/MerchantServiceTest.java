@@ -79,4 +79,29 @@ class MerchantServiceTest {
         verify(merchantRepository).existsByEmail("abc@example.com");
         verify(merchantRepository, never()).save(any(Merchant.class));
     }
+    @Test
+    void shouldEncodePasswordBeforeSaving() {
+
+        MerchantRequest request = new MerchantRequest();
+        request.setMerchantName("ABC Store");
+        request.setEmail("abc@example.com");
+        request.setPassword("SecurePass123");
+
+        when(merchantRepository.existsByEmail("abc@example.com"))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode("SecurePass123"))
+                .thenReturn("hashed_password_123");
+
+        when(merchantRepository.save(any(Merchant.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        merchantService.registerMerchant(request);
+
+        verify(passwordEncoder).encode("SecurePass123");
+
+        verify(merchantRepository).save(argThat(merchant ->
+                merchant.getPasswordHash().equals("hashed_password_123")
+        ));
+    }
 }

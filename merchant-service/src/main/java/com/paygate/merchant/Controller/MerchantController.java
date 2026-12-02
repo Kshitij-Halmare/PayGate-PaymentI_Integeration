@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MerchantController {
     private final MerchantService merchantService;
-    @PostMapping
+    @PostMapping("/register")
     public ApiResponse<String> registerMerchant(@RequestBody MerchantRequest request) {
         merchantService.registerMerchant(request);
         return ApiResponse.success("Merchant Registered Successfully",null);
