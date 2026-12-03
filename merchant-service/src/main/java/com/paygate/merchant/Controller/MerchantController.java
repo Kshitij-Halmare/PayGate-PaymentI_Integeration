@@ -4,6 +4,7 @@ import com.paygate.common.ApiResponse;
 import com.paygate.merchant.DTO.MerchantRequest;
 import com.paygate.merchant.DTO.MerchantResponse;
 import com.paygate.merchant.DTO.MerchantUpdateRequest;
+import com.paygate.merchant.DTO.WebhookConfigResponse;
 import com.paygate.merchant.Entity.Merchant;
 import com.paygate.merchant.Service.MerchantService;
 import jakarta.validation.Valid;
@@ -65,5 +66,19 @@ public class MerchantController {
                 merchantService.updateMerchantStatus(id, status);
 
         return ApiResponse.success("Merchant status updated successfully", response);
+    }
+
+    @PutMapping("/{merchantId}/webhook")
+    public ApiResponse<WebhookConfigResponse> configureWebhook(
+            @PathVariable UUID merchantId,
+            @RequestParam String webhookUrl) {
+
+        WebhookConfigResponse response =
+                merchantService.configureWebhook(merchantId, webhookUrl);
+
+        return ApiResponse.success(
+                "Webhook configured successfully",
+                response
+        );
     }
 }

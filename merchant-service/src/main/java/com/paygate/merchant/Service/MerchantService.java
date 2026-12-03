@@ -4,6 +4,7 @@ import com.paygate.common.PayGateException;
 import com.paygate.merchant.DTO.MerchantRequest;
 import com.paygate.merchant.DTO.MerchantResponse;
 import com.paygate.merchant.DTO.MerchantUpdateRequest;
+import com.paygate.merchant.DTO.WebhookConfigResponse;
 import com.paygate.merchant.Entity.Merchant;
 import com.paygate.merchant.Exception.DuplicateResourceException;
 import com.paygate.merchant.Exception.ResourceNotFoundException;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.UUID;
 
 @Service
@@ -23,6 +26,7 @@ public class MerchantService {
 
     private final MerchantRepository merchantRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public Merchant registerMerchant(MerchantRequest request) {
 
@@ -122,4 +126,32 @@ public class MerchantService {
         return response;
     }
 
+    public WebhookConfigResponse configureWebhook(UUID merchantId, String webhookUrl) {
+
+        // Find merchant
+        Merchant merchant = merchantRepository.findById(merchantId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Merchant not found"));
+
+        // Generate random webhook secret
+        byte[] randomBytes = new byte[32];
+        secureRandom.nextBytes(randomBytes);
+
+        String webhookSecret = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(randomBytes);
+
+        // Update merchant webhook details
+        merchant.setWebhookUrl(webhookUrl);
+        merchant.setWebhookSecret(webhookSecret);
+
+        Merchant savedMerchant = merchantRepository.save(merchant);
+
+        // Prepare response
+        WebhookConfigResponse response = new WebhookConfigResponse();
+        response.setWebhookUrl(savedMerchant.getWebhookUrl());
+        response.setWebhookSecret(savedMerchant.getWebhookSecret());
+
+        return response;
+    }
 }
