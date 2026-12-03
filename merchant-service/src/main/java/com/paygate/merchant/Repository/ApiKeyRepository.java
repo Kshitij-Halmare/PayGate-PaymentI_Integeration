@@ -11,4 +11,10 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, UUID> {
     Optional<ApiKey> findByKeyHashAndActiveTrue(String keyHash);
 
     List<ApiKey> findByMerchantId(UUID merchantId);
+
+    List<ApiKey> findByMerchant_Id(UUID merchantId);
+
+    Optional<ApiKey> findByIdAndMerchant_Id(UUID id, UUID merchantId);
+
+    Optional<ApiKey> findByKeyPrefixAndActiveTrue(String keyPrefix);
 }

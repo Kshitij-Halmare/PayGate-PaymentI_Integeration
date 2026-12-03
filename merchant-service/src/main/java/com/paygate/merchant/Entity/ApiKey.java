@@ -19,7 +19,7 @@ public class ApiKey {
     @Column(nullable = false)
     private UUID merchantId;
 
-    @Column(nullable = false, length = 16)
+    @Column(nullable = false, unique = true, length = 16)
     private String keyPrefix;
 
     @Column(nullable = false, unique = true, length = 100)
@@ -34,4 +34,8 @@ public class ApiKey {
     @CreationTimestamp
     @Column(nullable = false, updatable = false, columnDefinition = "datetime")
     private Instant createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "merchant_id", nullable = false)
+    private Merchant merchant;
 }
